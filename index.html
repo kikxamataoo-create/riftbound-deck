@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Deck Builder · Riftbound</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -264,6 +264,10 @@ dialog::backdrop{background:rgba(4,6,10,.78);backdrop-filter:blur(3px)}
   #zoom .mh,#anaDlg .mh,#imgDlg .mh,#dlgText .mh{padding-top:calc(12px + env(safe-area-inset-top))}
   #anaBody{max-height:none!important}.ana .grid{grid-template-columns:repeat(2,1fr)}
   #imgBox{max-height:55vh!important}
+  #dlgArea{font-size:16px;height:calc(100dvh - 260px);min-height:220px}
+  #dlgText .bd{padding:0 14px calc(14px + env(safe-area-inset-bottom))}
+  #dlgText .row .btn{flex:1;justify-content:center;padding:11px}
+  #dlgHint{font-size:12px}
   .hide-m,.vsep,.dhead .eyebrow{display:none}
   #logo .mark{width:26px;height:26px}#logo .wm b{font-size:15px}#logo .wm small{font-size:8.5px;letter-spacing:.22em}
   #saved{min-width:0}
@@ -721,8 +725,8 @@ function fromText(t){
   for (const raw of t.split(/\r?\n/)) {
     const s = raw.trim(); if (!s) continue;
     if (s.startsWith('# ')) { d.name = s.slice(2); continue; }
-    const hz = s.toLowerCase().replace(/[:\s]/g,'');
-    if (s.endsWith(':') && zmap[hz]) { zone = zmap[hz]; continue; }
+    const hz = s.toLowerCase().replace(/\([^)]*\)/g,'').replace(/[^a-z]/g,'');
+    if ((s.endsWith(':') || !/^\d/.test(s)) && zmap[hz]) { zone = zmap[hz]; continue; }
     const m = s.match(/^(\d+)\s*x?\s+(.+)$/i); if (!m) continue;
     const n = +m[1]; let name = m[2].trim(); let c = null;
     const cm = name.match(/\(([A-Z0-9]+-[A-Za-z0-9\-_/]+)\)\s*$/); if (cm && byCode[cm[1]]) c = byCode[cm[1]];
