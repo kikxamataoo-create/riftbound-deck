@@ -156,6 +156,42 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 #dlgArea{width:100%;height:320px;background:#121316;color:var(--ink);border:1px solid var(--line);border-radius:6px;font:12px/1.45 ui-monospace,Consolas,monospace;padding:8px}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0e0f12;border:1px solid var(--line);padding:9px 16px;border-radius:8px;z-index:50;display:none}
+#pick[open]{height:92dvh;max-height:92dvh}
+@media (max-width:700px){dialog{max-height:100dvh}#pick[open]{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;border:none}#pick .ft{padding-bottom:calc(12px + env(safe-area-inset-bottom))}#pick .mh{padding-top:calc(12px + env(safe-area-inset-top))}#pSub{display:none}#pick .mf select{flex:1 1 40%}}
+
+#mbar{display:none}
+@media (max-width:700px){
+  input,select,textarea{font-size:16px}
+  #top{padding:8px 12px}#logo{font-size:16px}#logo small{font-size:10px}#saved{max-width:150px;font-size:14px;padding:5px 8px}
+  .crumb,h1{display:none}
+  #page{padding:10px 10px 90px}
+  #deckName{font-size:17px;margin:4px 0 8px}
+  #toolbar{padding:8px 10px}
+  #toolbar .r1{flex-wrap:nowrap;overflow-x:auto;gap:4px;padding-bottom:8px;margin-bottom:8px;scrollbar-width:none}
+  #toolbar .r1::-webkit-scrollbar{display:none}
+  #toolbar .r1 .btn{flex:none;padding:6px 10px;border:1px solid var(--line);font-size:13px}
+  #toolbar .r1 span{display:none}
+  #toolbar .r2{gap:6px;flex-wrap:nowrap}
+  #toolbar label{font-size:0;gap:0;flex:1}
+  #toolbar select{min-width:0;width:100%;font-size:14px;padding:6px}
+  .sec{padding:10px;margin-bottom:10px}
+  .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .tiles.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tile .ctl{padding:3px}.tile .ctl button{width:24px;height:24px;font-size:15px}
+  .tile .qty{width:22px;height:22px;font-size:11px;right:3px;bottom:3px}
+  .tile .tag{font-size:8px;padding:0 4px;left:3px;bottom:3px}
+  .addtile b{font-size:28px}.addtile span{font-size:11px;text-align:center}
+  .grp{margin-bottom:10px}.grp h3{margin-bottom:6px}
+  #side{position:static}
+  #mbar{display:flex;gap:8px;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:20;background:#16171af2;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
+  #mStat{flex:1;font-size:12px;line-height:1.3}#mStat b{font-size:14px}
+  #mbar .btn{padding:8px 12px}
+  #toast{bottom:calc(70px + env(safe-area-inset-bottom))}
+  #zoom[open],#anaDlg[open],#imgDlg[open],#dlgText[open]{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;margin:0;border-radius:0;border:none;overflow:auto}
+  #zoom .mh,#anaDlg .mh,#imgDlg .mh,#dlgText .mh{padding-top:calc(12px + env(safe-area-inset-top))}
+  #anaBody{max-height:none!important}.ana .grid{grid-template-columns:repeat(2,1fr)}
+  #imgBox{max-height:55vh!important}
+}
 @media (max-width:980px){#layout{grid-template-columns:1fr}#side{position:static}#page{padding:12px}#top{padding:10px 12px}.tiles{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}.tile .ctl{opacity:1}#pgrid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}#zoom .zb{grid-template-columns:1fr}#zImg{max-height:55vh;width:auto;margin:auto}}
 </style>
 </head>
@@ -269,6 +305,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   <div class="mh"><div><h2>วิเคราะห์เด็ค</h2><p id="anaSub"></p></div><button class="x" id="anaX">×</button></div>
   <div class="bd" id="anaBody" style="padding:0 18px 18px;max-height:75vh;overflow:auto"></div>
 </dialog>
+<div id="mbar"><div id="mStat"></div><button class="btn" id="mRules">กติกา</button><button class="btn pri" id="mSave">บันทึก</button></div>
 <div id="toast"></div>
 
 <script>
@@ -480,7 +517,14 @@ function renderSide(){
   $('saveNote').textContent = dirty ? 'มีการแก้ไขที่ยังไม่บันทึก' : (deck.name && store()[deck.name] ? 'บันทึกครบแล้ว' : 'ยังไม่ได้บันทึก');
   $('saveNote').classList.toggle('dirty', dirty);
 }
-function render(){ renderBoard(); renderSide(); if ($('pick').open) renderPick(); }
+
+function renderMbar(){
+  const c = check(); const ok = !c.errs.length;
+  $('mStat').innerHTML = `<b>Main ${c.mainN}/40</b> · Rune ${c.runeN}/12 · BF ${c.bfN}/3<br><span style="color:${ok ? 'var(--ok)' : '#ff8f93'}">${ok ? '✓ เด็คถูกกติกา' : '✗ ' + esc(c.errs[0])}</span>`;
+}
+$('mRules').onclick = () => document.querySelector('.rules').scrollIntoView({behavior:'smooth'});
+$('mSave').onclick = () => $('bSave').onclick();
+function render(){ renderBoard(); renderSide(); renderMbar(); if ($('pick').open) renderPick(); }
 
 // ---------- add-card picker ----------
 const pf = {dom:new Set(), legendColors:true};
